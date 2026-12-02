@@ -247,6 +247,7 @@ function runSessionStep() {
     renderPronFilters(); setPronMode(st.kind); renderPhrase();
   }
   window.scrollTo({ top: 0, behavior: "smooth" });
+  const m = document.querySelector("main"); if (m) m.scrollTo({ top: 0, behavior: "smooth" });
 }
 function sessionStepDone() {
   if (!session || session.done) return;
