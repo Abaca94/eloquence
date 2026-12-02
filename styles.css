@@ -382,7 +382,12 @@ select, input[type="text"], input[type="number"] { background: var(--bg2); color
 .coach-form input { flex: 1; min-width: 0; font-family: var(--serif); font-size: 1.25rem; min-height: 48px; padding: .55rem 1rem; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--card); color: var(--text); }
 .coach-voice { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; background: var(--card); border: 1px dashed var(--accent2); border-radius: var(--r); padding: .8rem 1rem; margin-bottom: 1rem; font-size: .92rem; color: var(--muted); max-width: 760px; }
 .coach-voice .goal-bar { flex: 1 1 100%; }
-.coach-mine { margin-bottom: 1.2rem; display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.coach-mine { margin-bottom: 1.2rem; display: grid; gap: .6rem; }
+.coach-row { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.coach-forge .coach-chip { border-color: var(--bad); }
+.coach-forge .coach-chip .muted { font-weight: 400; }
+button.w-chip { font: inherit; font-family: var(--serif); font-size: 1.05rem; cursor: pointer; }
+button.w-chip:hover { box-shadow: 0 0 0 2px color-mix(in srgb, var(--bad) 35%, transparent); }
 #coach-view { scroll-margin-top: 1rem; }
 #coach-head { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.5rem 1.8rem; box-shadow: var(--shadow); }
 .coach-word { font-family: var(--serif); font-size: 2.6rem; font-weight: 400; line-height: 1.1; }

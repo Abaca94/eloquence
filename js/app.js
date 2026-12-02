@@ -552,6 +552,7 @@ function showFineResult(r) {
   });
   issues.sort((a, b) => (a.lvl === "error" ? 0 : 1) - (b.lvl === "error" ? 0 : 1));
   logSoundIssues(r);
+  const missed = logMissedWords(r.words.filter(w => w.level === "error").map(w => w.word));
   const verdict = score >= 90 ? "✨ Excellent, presque tous les sons sont justes." :
                   score >= 75 ? "👏 Solide. Travaillez les sons signalés ci-dessous." :
                   score >= 50 ? "🙂 En cours d'acquisition : rejouez le modèle en mode lent." :
@@ -561,7 +562,8 @@ function showFineResult(r) {
   res.innerHTML = `
     <div class="score-line">${verdict} <strong>${score} / 100</strong> <span class="muted">(+${xp} ⭐)</span></div>
     <div class="score-bar"><div style="width:${score}%"></div></div>
-    <div class="words">${r.words.map(w => `<span class="w-chip ${w.level === "error" ? "w-missed-soft" : w.level === "warn" ? "w-off" : "w-good"}">${esc(w.word)}</span>`).join("")}</div>
+    <div class="words">${r.words.map(w => wordChip(w.word, w.level === "error" ? "w-missed-soft" : w.level === "warn" ? "w-off" : "w-good")).join("")}</div>
+    ${missedNote(missed)}
     ${issues.length ? `<ul class="fine-issues">${issues.slice(0, 6).map(i => `<li class="${i.lvl}"><strong>${esc(i.w)}</strong> · ${esc(i.label)}<br><span>${esc(i.tip)}</span></li>`).join("")}</ul>`
       : `<div class="heard">Aucun son problématique détecté.</div>`}
     ${issues.length > 6 ? `<div class="heard">… et ${issues.length - 6} autre(s) point(s) mineur(s).</div>` : ""}
@@ -577,6 +579,19 @@ function showFineResult(r) {
   $("#btn-replay-model").addEventListener("click", () => speak(currentPhrase().en, parseFloat(store.rate)));
   toast("Enregistré · +" + xp + " ⭐");
 }
+/* Puce de mot dans un résultat : un mot raté s'ouvre dans le Coach. */
+function wordChip(word, cls, title) {
+  const t = title ? ` title="${esc(title)}"` : "";
+  if (cls === "w-good") return `<span class="w-chip ${cls}"${t}>${esc(word)}</span>`;
+  return `<button type="button" class="w-chip ${cls} to-coach" data-word="${esc(word)}"${t}>${esc(word)}</button>`;
+}
+function missedNote(missed) {
+  return missed.length ? '<div class="heard">Les mots à reprendre sont ajoutés au Coach. Touchez-en un pour le travailler maintenant.</div>' : "";
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest(".to-coach");
+  if (b && typeof openCoachWord === "function") openCoachWord(b.dataset.word, "pron");
+});
 function recordScore(score) {
   const ph = currentPhrase(), axis = ph.f;
   const st = store.phraseStats[axis] || { n: 0, sum: 0 };
@@ -609,6 +624,7 @@ function finishAttempt(heard, alternatives) {
   const matchedChips = chips.filter(c => c.cls === "w-good").length;
   const offChips = chips.filter(c => c.cls === "w-off").length;
   const score = Math.round(100 * (matchedChips + 0.5 * offChips) / tWords.length);
+  const missed = logMissedWords(chips.filter(c => c.cls !== "w-good").map(c => c.tw));
   // XP + stats
   const xp = Math.max(2, Math.round(score / 8)) + (score >= 90 ? 6 : 0);
   recordScore(score);
@@ -623,8 +639,9 @@ function finishAttempt(heard, alternatives) {
   res.innerHTML = `
     <div class="score-line">${verdict} <strong>${score} / 100</strong> <span class="muted">(+${xp} ⭐)</span></div>
     <div class="score-bar"><div style="width:${score}%"></div></div>
-    <div class="words">${chips.map(c => `<span class="w-chip ${c.cls}" title="${c.alt ? "Entendu : " + c.alt : c.cls === "w-missed" ? "Non détecté" : ""}">${c.tw}</span>`).join("")}</div>
-    <div class="heard">Reconnaissance a entendu : « ${heard} »</div>`;
+    <div class="words">${chips.map(c => wordChip(c.tw, c.cls, c.alt ? "Entendu : " + c.alt : c.cls === "w-missed" ? "Non détecté" : "")).join("")}</div>
+    ${missedNote(missed)}
+    <div class="heard">Reconnaissance a entendu : « ${esc(heard)} »</div>`;
   toast("Enregistré · +" + xp + " ⭐");
 }
 
@@ -980,6 +997,29 @@ function logDictationMisses(words) {
   const log = store.dictMiss || (store.dictMiss = {});
   words.forEach(w => { if (w.length > 2) log[w] = (log[w] || 0) + 1; });
   save();
+}
+/* ---------- Mots ratés dans la Forge → Coach ----------
+   Chaque mot mal prononcé en mode Répéter est noté ici ; le Coach les affiche
+   pour les travailler un par un. Un essai réussi au Coach (75 ou plus) les retire. */
+const MISS_SKIP = new Set(["the","and","for","are","but","not","you","all","can","her","was","one","our","out","has","had","his","him","its","this","that","with","from","they","them","then","than","have","been","were","will","would","there","their","what","when","which","into","your","about","just","also","some","very","does","did","don't","it's","i'm","we're","let's"]);
+function logMissedWords(words) {
+  const log = store.forgeMiss || (store.forgeMiss = {}), today = dayNum();
+  const kept = [];
+  words.forEach(raw => {
+    const w = String(raw).toLowerCase().replace(/[’‘]/g, "'").replace(/^[^a-z']+|[^a-z']+$/g, "");
+    if (w.length < 3 || MISS_SKIP.has(w) || /\d/.test(w)) return;
+    if (kept.includes(w)) return;
+    kept.push(w);
+    const e = log[w] || (log[w] = { n: 0, first: today });
+    e.n++; e.last = today;
+  });
+  save();
+  if (typeof Coach !== "undefined") Coach.renderMine();
+  return kept;
+}
+function forgeMissedList() {
+  const log = store.forgeMiss || {};
+  return Object.keys(log).sort((a, b) => (log[b].last - log[a].last) || (log[b].n - log[a].n));
 }
 function renderErrorLog() {
   const box = $("#errlog"); if (!box) return;
