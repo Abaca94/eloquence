@@ -213,6 +213,10 @@ function buildSession() {
     const dueW = reviewDue("c:").filter(w => cw.includes(w));
     const w = dueW.length ? pick(dueW, 1)[0] : pick(cw, 1)[0];
     steps.splice(Math.min(3, steps.length), 0, { kind: "coach", word: w, label: (dueW.includes(w) ? "🔁 " : "🎯 ") + "Coach · « " + w + " »" });
+  } else {
+    // Sinon, un mot raté récemment dans la Forge.
+    const fw = forgeMissedList().slice(0, 5);
+    if (fw.length) { const w = pick(fw, 1)[0]; steps.splice(Math.min(3, steps.length), 0, { kind: "coach", word: w, label: "🎯 Coach · mot raté « " + w + " »" }); }
   }
   return steps;
 }

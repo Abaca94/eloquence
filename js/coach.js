@@ -197,16 +197,30 @@ const Coach = (function () {
   function toggleMine(w) {
     const m = mine();
     if (m[w]) { delete m[w]; delete reviewMap()["c:" + w]; toast("Retiré de vos mots difficiles"); }
-    else { m[w] = { added: dayNum(), n: 0, best: 0 }; reviewMap()["c:" + w] = { step: 0, due: dayNum() + 1 }; toast("Ajouté à vos mots difficiles · il reviendra dans la séance du jour"); }
+    else { if (store.forgeMiss) delete store.forgeMiss[w]; m[w] = { added: dayNum(), n: 0, best: 0 }; reviewMap()["c:" + w] = { step: 0, due: dayNum() + 1 }; toast("Ajouté à vos mots difficiles · il reviendra dans la séance du jour"); }
     save(); renderMine(); renderHeader();
   }
   function renderMine() {
     const box = $("#coach-mine"); if (!box) return;
     const m = mine(), due = new Set(reviewDue("c:")), words = Object.keys(m).sort();
-    box.innerHTML = words.length ? "<strong>Mes mots difficiles :</strong> " + words.map(w =>
-      `<button class="chip-filter coach-chip" data-w="${esc(w)}">${due.has(w) ? "🔁 " : ""}${esc(w)}${m[w].best ? " · " + m[w].best : ""}</button>`).join("")
-      : '<span class="muted">Vos mots difficiles apparaîtront ici (bouton ☆ sur un mot).</span>';
+    const log = store.forgeMiss || {}, all = forgeMissedList().filter(w => !m[w]), forge = all.slice(0, FORGE_SHOWN);
+    const chip = (w, pre, post) => `<button class="chip-filter coach-chip" data-w="${esc(w)}">${pre}${esc(w)}${post}</button>`;
+    box.innerHTML = `<div class="coach-row">${words.length ? "<strong>Mes mots difficiles :</strong> " + words.map(w =>
+        chip(w, due.has(w) ? "🔁 " : "", m[w].best ? " · " + m[w].best : "")).join("")
+        : '<span class="muted">Vos mots difficiles apparaîtront ici (bouton ☆ sur un mot).</span>'}</div>` +
+      (forge.length ? `<div class="coach-row coach-forge"><strong>Ratés dans la Forge :</strong> ` +
+        forge.map(w => chip(w, "", log[w].n > 1 ? ` <span class="muted">×${log[w].n}</span>` : "")).join("") +
+        (all.length > forge.length ? `<span class="muted">et ${all.length - forge.length} autre(s)</span>` : "") +
+        `<button class="ghost small" id="coach-forge-clear" type="button">Vider</button></div>` : "");
     box.querySelectorAll(".coach-chip").forEach(b => b.addEventListener("click", () => open(b.dataset.w)));
+    const clr = $("#coach-forge-clear");
+    if (clr) clr.addEventListener("click", () => { store.forgeMiss = {}; save(); renderMine(); toast("Liste des mots ratés vidée"); });
+  }
+  const FORGE_SHOWN = 15;
+  /* Un mot réussi au Coach sort de la liste des ratés de la Forge. */
+  function clearForgeMiss(w, score) {
+    const log = store.forgeMiss;
+    if (log && log[w] && score >= 75) { delete log[w]; save(); toast("« " + w + " » maîtrisé : retiré des mots ratés"); }
   }
 
   /* ---------- Vue d'un mot ---------- */
@@ -373,6 +387,7 @@ const Coach = (function () {
     const m = mine()[cur.key];
     if (m) { m.n++; m.best = Math.max(m.best, score); }
     if (m || reviewMap()["c:" + cur.key]) reviewUpdate("c:" + cur.key, score >= 75); else save();
+    clearForgeMiss(cur.key, score);
     addXP(Math.max(2, Math.round(score / 10)));
     if (typeof sessionStepDone === "function") sessionStepDone();
     renderMine();
