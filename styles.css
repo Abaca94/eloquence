@@ -531,3 +531,24 @@ header { position: sticky; top: 0; z-index: 35; background: var(--bg); }
 @media (display-mode: standalone) {
   header { padding-top: calc(env(safe-area-inset-top) + 2.3rem); }
 }
+
+/* ---------- Téléphone : la page ne défile plus, seul le contenu défile ----------
+   Sur iPhone (surtout l'app installée), une barre en position fixe peut
+   « décoller » du bas quand la page change de hauteur pendant le défilement
+   (ex. explications de Nuances qui s'ouvrent). On fige donc la page à la
+   hauteur de l'écran : en-tête en haut, contenu qui défile au milieu,
+   barre d'onglets posée en bas, sans position fixe. */
+@media (max-width: 700px) {
+  html, body { height: 100%; overflow: hidden; }
+  body { display: flex; flex-direction: column; height: 100dvh; min-height: 0; padding-bottom: 0; }
+  header { order: 0; flex: none; position: static; }
+  main {
+    order: 1; flex: 1 1 auto; min-height: 0; width: 100%; overflow-y: auto; overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch; padding-bottom: 1.6rem;
+  }
+  .in-session main { padding-bottom: 1.6rem; }
+  .session-bar { order: 2; flex: none; position: static; }
+  nav#tabs { order: 3; flex: none; position: static; }
+  #toast { bottom: calc(5.4rem + env(safe-area-inset-bottom)); }
+  .in-session #toast { bottom: calc(10.5rem + env(safe-area-inset-bottom)); }
+}
