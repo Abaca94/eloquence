@@ -1,6 +1,6 @@
 /* Éloquence — service worker : l'app fonctionne hors ligne une fois ouverte.
    Changez VERSION à chaque mise à jour des fichiers pour forcer le rafraîchissement. */
-const VERSION = "eloquence-v28";
+const VERSION = "eloquence-v29";
 /* Caches durables, gardés entre les versions : modèle de phonèmes (js/phoneme.js), moteurs onnxruntime
    et Harper, enregistrements, voix du coach (js/coach.js) et données du coach (dictionnaire, WordNet).
    Changez COACH_DATA si coach/lex.json ou coach/sense/ changent. */
@@ -45,12 +45,22 @@ self.addEventListener("fetch", (e) => {
       fetch(e.request).then((res) => { if (res.ok) c.put(e.request, res.clone()); return res; }))));
     return;
   }
-  e.respondWith(
+  /* Fichiers de l'app : réseau d'abord, mais pas plus de 2,5 s si une copie est déjà en cache.
+     Sur un réseau faible (métro, 4G qui faiblit), l'app s'ouvre ainsi tout de suite avec sa copie ;
+     la réponse du réseau, si elle arrive ensuite, met quand même le cache à jour pour la prochaine fois. */
+  const fromNet = fetch(e.request.url, { cache: "no-cache" }).then((res) => {
     // cache: "no-cache" contourne le cache HTTP de GitHub Pages (10 min) pour avoir toujours la dernière version.
-    fetch(e.request.url, { cache: "no-cache" }).then((res) => {
-      const copy = res.clone();
-      caches.open(VERSION).then((c) => c.put(e.request, copy));
-      return res;
-    }).catch(() => caches.match(e.request, { ignoreSearch: true }).then((r) => r || caches.match("index.html")))
-  );
+    if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(e.request, copy)); }
+    return res;
+  });
+  const fromCache = () => caches.match(e.request, { ignoreSearch: true })
+    .then((r) => r || (e.request.mode === "navigate" ? caches.match("index.html") : undefined));
+  e.respondWith(new Promise((resolve) => {
+    let done = false;
+    const finish = (r) => { if (!done && r) { done = true; resolve(r); } };
+    const timer = setTimeout(() => fromCache().then(finish), 2500);
+    fromNet.then((res) => { clearTimeout(timer); finish(res); })
+      .catch(() => { clearTimeout(timer); fromCache().then((r) => r ? finish(r) : finish(Response.error())); });
+  }));
+  e.waitUntil(fromNet.catch(() => {}));
 });

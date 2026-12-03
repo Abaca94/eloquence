@@ -318,12 +318,27 @@ function toast(msg) {
 function showTab(name) {
   $$(".panel").forEach(p => p.classList.remove("active"));
   $("#tab-" + name).classList.add("active");
-  $$("#tabs .tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
+  $$("#tabs .tab").forEach(t => {
+    const on = t.dataset.tab === name;
+    t.classList.toggle("active", on);
+    if (on) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
+  });
+  // Chaque onglet s'ouvre en haut : sur téléphone, seul <main> défile.
+  const m = document.querySelector("main"); if (m) m.scrollTop = 0;
+  window.scrollTo(0, 0);
   if (name === "progress") renderProgress();
   if (name === "dashboard") renderDashboard();
 }
 $$("#tabs .tab").forEach(t => t.addEventListener("click", () => showTab(t.dataset.tab)));
 $$(".card[data-open]").forEach(c => c.addEventListener("click", () => showTab(c.dataset.open)));
+/* Cartes cliquables : utilisables au clavier (Entrée ou Espace), comme un bouton. */
+function cardKeys(card) {
+  card.addEventListener("keydown", (e) => {
+    if (e.target !== card || (e.key !== "Enter" && e.key !== " ")) return;
+    e.preventDefault(); card.click();
+  });
+}
+$$(".card[data-open]").forEach(cardKeys);
 
 /* ---------- Tableau de bord ---------- */
 function renderDashboard() {
@@ -346,7 +361,7 @@ function renderHUD() {
 /* Écran tactile (iPhone, iPad) : pas de mention de la touche Espace. */
 const TOUCH = window.matchMedia && matchMedia("(hover: none) and (pointer: coarse)").matches;
 const REC_IDLE = TOUCH ? "🎙 Parler" : "🎙 Parler (ou touche Espace)";
-const REC_ON = TOUCH ? "🔴 À vous… touchez pour terminer" : "🔴 À vous… (cliquez ou relâchez Espace pour terminer)";
+const REC_ON = TOUCH ? "🔴 Touchez pour finir" : "🔴 À vous… (cliquez ou relâchez Espace pour terminer)";
 function applyTheme() {
   const t = store.theme || "auto";
   if (t === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
@@ -656,6 +671,7 @@ function renderScenarios() {
     const done = store.scenariosDone.includes(s.id);
     const card = document.createElement("div");
     card.className = "card";
+    card.setAttribute("role", "button"); card.tabIndex = 0; cardKeys(card);
     card.innerHTML = `
       <div class="card-ico">${s.icon}</div>
       <h3>${s.title}</h3>${done ? '<span class="done-tag">✓ Déjà joué</span>' : ""}
@@ -669,7 +685,7 @@ function bubble(cls, textEN, textFR, meta) {
   const log = $("#dialogue-log");
   const div = document.createElement("div");
   div.className = "bubble " + cls;
-  div.innerHTML = textEN + (textFR ? `<span class="fr">${textFR}</span>` : "") + (meta ? `<span class="meta">${meta}</span>` : "");
+  div.innerHTML = `<span lang="en">${textEN}</span>` + (textFR ? `<span class="fr">${textFR}</span>` : "") + (meta ? `<span class="meta">${meta}</span>` : "");
   log.appendChild(div);
   log.scrollTop = log.scrollHeight;
 }
@@ -1087,15 +1103,31 @@ $("#btn-reset").addEventListener("click", () => {
 /* ============================================================
    RÉGLAGES
    ============================================================ */
-$("#btn-settings").addEventListener("click", () => {
-  $("#settings-modal").classList.remove("hidden");
-  $("#settings-modal").classList.add("open");
-  loadVoices();
-});
-$("#settings-close").addEventListener("click", () => {
+let settingsOpener = null;
+function closeSettings() {
+  if ($("#settings-modal").classList.contains("hidden")) return;
   $("#settings-modal").classList.add("hidden");
   $("#settings-modal").classList.remove("open");
+  if (settingsOpener) settingsOpener.focus();
+}
+$("#settings-modal").addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { e.preventDefault(); closeSettings(); return; }
+  if (e.key !== "Tab") return;
+  // Le focus reste dans la fenêtre tant qu'elle est ouverte.
+  const f = [...$("#settings-modal").querySelectorAll("button, select, input, summary")].filter(x => x.offsetParent);
+  if (!f.length) return;
+  if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+  else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
 });
+$("#settings-modal").addEventListener("click", (e) => { if (e.target.id === "settings-modal") closeSettings(); });
+$("#btn-settings").addEventListener("click", () => {
+  settingsOpener = document.activeElement;
+  $("#settings-modal").classList.remove("hidden");
+  $("#settings-modal").classList.add("open");
+  $("#set-natural").focus();
+  loadVoices();
+});
+$("#settings-close").addEventListener("click", closeSettings);
 $("#set-voice").addEventListener("change", (e) => {
   store.voiceURI = e.target.value; store.voiceChosen = true; save();
   speak("Let's walk through the thorough analysis of the data.");

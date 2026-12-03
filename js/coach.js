@@ -247,7 +247,7 @@ const Coach = (function () {
   function renderHeader() {
     const h = $("#coach-head"); if (!h || !cur) return;
     const known = cur.words.filter(x => x[1]);
-    h.innerHTML = `<div class="coach-word">${esc(cur.text)}</div>
+    h.innerHTML = `<div class="coach-word" lang="en">${esc(cur.text)}</div>
       <div class="coach-ipa">${known.length ? "/" + cur.words.map(([w, e]) => e ? ipaOf(e) : "?").join(" ") + "/" : ""}</div>
       <div class="controls">
         <button class="btn primary" id="coach-say">🔊 Écouter</button>
@@ -311,13 +311,13 @@ const Coach = (function () {
       ${cur.pairs.length ? `<h3>Paires minimales</h3>
         <p class="muted">Un seul son change. Écoutez la différence, puis dites chaque mot.</p>
         <div class="pair-list">${[[{ word: cur.key }]].concat(cur.pairs.map(p => [p])).map(([p], i) => `
-          <div class="pair-row"><strong>${esc(p.word)}</strong>${i ? ` <span class="muted">${esc(Phoneme.soundName(p.b))} au lieu de ${esc(Phoneme.soundName(p.a))}</span>` : ' <span class="muted">(votre mot)</span>'}
-            <span class="pair-btns"><button class="ghost small pr-say" data-w="${esc(p.word)}">🔊</button><button class="ghost small pr-rec" data-w="${esc(p.word)}">🎙</button></span>
+          <div class="pair-row"><strong lang="en">${esc(p.word)}</strong>${i ? ` <span class="muted">${esc(Phoneme.soundName(p.b))} au lieu de ${esc(Phoneme.soundName(p.a))}</span>` : ' <span class="muted">(votre mot)</span>'}
+            <span class="pair-btns"><button class="ghost small pr-say" data-w="${esc(p.word)}" aria-label="Écouter ${esc(p.word)}">🔊</button><button class="ghost small pr-rec" data-w="${esc(p.word)}" aria-label="Dire ${esc(p.word)}">🎙</button></span>
             <div class="pair-res" data-w="${esc(p.word)}"></div></div>`).join("")}</div>
         <div class="controls"><button class="btn outline" id="coach-quiz">👂 Exercice : lequel entendez-vous ?</button></div>
         <div id="coach-quiz-box"></div>` : ""}
       ${phrases.length ? `<h3>En contexte</h3><div class="pair-list">${phrases.map((p, i) => `
-          <div class="pair-row"><span>${esc(p)}</span><span class="pair-btns"><button class="ghost small ctx-say" data-i="${i}">🔊</button><button class="ghost small ctx-rec" data-i="${i}">🎙</button></span>
+          <div class="pair-row"><span lang="en">${esc(p)}</span><span class="pair-btns"><button class="ghost small ctx-say" data-i="${i}" aria-label="Écouter la phrase">🔊</button><button class="ghost small ctx-rec" data-i="${i}" aria-label="Dire la phrase">🎙</button></span>
           <div class="pair-res" data-ctx="${i}"></div></div>`).join("")}</div>` : ""}`;
     $("#coach-rec").onclick = (ev) => recordAndScore(cur.text, $("#coach-result"), ev.currentTarget, true);
     body.querySelectorAll(".pr-say").forEach(b => b.onclick = () => say(b.dataset.w, false));
@@ -448,7 +448,7 @@ const Coach = (function () {
     let html = "";
     if (ff) html += `<div class="coach ff"><strong>⚠️ Faux ami${ff.trap && ff.trap !== "—" ? " de « " + esc(ff.trap) + " »" : ""}</strong><br>
       « ${esc(lemma)} » = <strong>${esc(ff.means)}</strong>${ff.say ? `<br>Pour dire « ${esc(ff.trap)} » : <em>${esc(ff.say)}</em>` : ""}
-      <br><span class="ex">${esc(ff.ex)}</span> <button class="ghost small ex-say" data-t="${esc(ff.ex)}">🔊</button></div>`;
+      <br><span class="ex" lang="en">${esc(ff.ex)}</span> <button class="ghost small ex-say" data-t="${esc(ff.ex)}" aria-label="Écouter l'exemple">🔊</button></div>`;
     fam.forEach((c, ci) => {
       html += `<div class="coach fam"><strong>🔀 À ne pas confondre : ${c.words.map(esc).join(" / ")}</strong><br>${esc(c.why)}
         <div class="gaps" data-c="${ci}">${c.gaps.map((g, gi) => `<div class="gap" data-g="${gi}"><span>${esc(g[0])}</span> ${c.words.map(w => `<button class="opt small gap-opt" data-w="${esc(w)}">${esc(w)}</button>`).join("")}</div>`).join("")}</div></div>`;
@@ -457,7 +457,7 @@ const Coach = (function () {
       html += `<h3>Sens${lemma !== cur.key ? " de « " + esc(lemma) + " »" : ""}</h3><ol class="sense-list">` + ss.map(s => `<li><span class="pos">${POS_FR[s[0]] || s[0]}</span> ${esc(s[1])}
         ${s[4].length ? `<div class="fr">🇫🇷 ${s[4].map(esc).join(", ")}</div>` : ""}
         ${s[3].length ? `<div class="syn">≈ ${s[3].map(esc).join(", ")}</div>` : ""}
-        ${s[2].map(x => `<div class="ex">« ${esc(x)} » <button class="ghost small ex-say" data-t="${esc(x)}">🔊</button></div>`).join("")}</li>`).join("") + "</ol>";
+        ${s[2].map(x => `<div class="ex">« <span lang="en">${esc(x)}</span> » <button class="ghost small ex-say" data-t="${esc(x)}" aria-label="Écouter l'exemple">🔊</button></div>`).join("")}</li>`).join("") + "</ol>";
       html += `<div class="controls"><button class="btn outline" id="sense-quiz">🧩 Exercices de sens</button></div><div id="sense-quiz-box"></div>`;
     } else if (!ff && !fam.length) html += `<p class="heard">Aucune définition trouvée pour « ${esc(cur.key)} » dans WordNet (mots grammaticaux, noms propres et expressions longues n'y figurent pas).</p>`;
     if (nu.length) html += `<h3>Dans les exercices Nuances</h3>` + nu.slice(0, 4).map((n, i) => `<div class="pair-row"><span>${esc(n.q || n.options.join(" / "))}</span><button class="ghost small nu-go" data-i="${i}">S'entraîner →</button></div>`).join("");

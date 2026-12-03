@@ -15,7 +15,7 @@
 <title>Éloquence — Atelier d'anglais oral</title>
 <link rel="preload" href="fonts/gentium-book-plus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=28">
+<link rel="stylesheet" href="styles.css?v=29">
 </head>
 <body>
 <header>
@@ -34,8 +34,8 @@
   </div>
 </header>
 
-<nav id="tabs">
-  <button class="tab active" data-tab="dashboard"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-5.5h-5V21H5a1 1 0 0 1-1-1z"/></svg></span><span class="tab-lbl">Accueil</span></button>
+<nav id="tabs" aria-label="Sections">
+  <button class="tab active" data-tab="dashboard" aria-current="page"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-5.5h-5V21H5a1 1 0 0 1-1-1z"/></svg></span><span class="tab-lbl">Accueil</span></button>
   <button class="tab" data-tab="pronunciation"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><span class="tab-lbl"><span class="lbl-long">Prononciation</span><span class="lbl-short">Prononcer</span></span></button>
   <button class="tab" data-tab="dialogue"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M19 9h1a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2v2.5L17 18h-4"/></svg></span><span class="tab-lbl"><span class="lbl-long">Conversation</span><span class="lbl-short">Dialogues</span></span></button>
   <button class="tab" data-tab="coach"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/><path d="M14 20h6" /></svg></span><span class="tab-lbl">Coach</span></button>
@@ -68,25 +68,25 @@
       </div>
     </div>
     <div class="cards">
-      <div class="card" data-open="pronunciation">
+      <div class="card" data-open="pronunciation" role="button" tabindex="0">
         <div class="card-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></div>
         <h3>Forge phonétique</h3>
         <p>Travail ciblé sur les sons que le français ne connaît pas, et sur les mots techniques de vos domaines.</p>
         <span class="cta">S'entraîner →</span>
       </div>
-      <div class="card" data-open="dialogue">
+      <div class="card" data-open="dialogue" role="button" tabindex="0">
         <div class="card-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M19 9h1a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2v2.5L17 18h-4"/></svg></div>
         <h3>Tête-à-tête</h3>
         <p>Conversations professionnelles en anglais : réunions, appels clients, négociations.</p>
         <span class="cta">Converser →</span>
       </div>
-      <div class="card" data-open="coach">
+      <div class="card" data-open="coach" role="button" tabindex="0">
         <div class="card-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/><path d="M14 20h6" /></svg></div>
         <h3>Coach</h3>
         <p>Un mot qui vous résiste ? Tapez-le : conseils de prononciation, paires minimales, sens, faux amis et exercices.</p>
         <span class="cta">Travailler un mot →</span>
       </div>
-      <div class="card" data-open="nuance">
+      <div class="card" data-open="nuance" role="button" tabindex="0">
         <div class="card-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-2.5 6a2.5 2.5 0 0 0 5 0zM19 7l-2.5 6a2.5 2.5 0 0 0 5 0z"/></svg></div>
         <h3>Nuances &amp; précision</h3>
         <p>Distinguer les synonymes, registres et pièges auditifs : l'oreille du traducteur, à l'oral.</p>
@@ -101,26 +101,33 @@
     <h2>Forge phonétique</h2>
     <p class="hint">Choisissez un axe de travail. Écoutez le modèle, rejouez-le, puis parlez : l'app analyse votre prononciation.</p>
     <div class="filters" id="pron-filters"></div>
-    <div class="modes" id="pron-modes" role="tablist">
-      <button class="mode active" data-mode="repeat">🎙 Répéter</button>
-      <button class="mode" data-mode="shadow">👥 Shadowing</button>
-      <button class="mode" data-mode="dictation">✍️ Dictée</button>
+    <div class="modes" id="pron-modes" role="group" aria-label="Mode d'exercice">
+      <button class="mode active" data-mode="repeat" aria-pressed="true">🎙 Répéter</button>
+      <button class="mode" data-mode="shadow" aria-pressed="false">👥 Shadowing</button>
+      <button class="mode" data-mode="dictation" aria-pressed="false">✍️ Dictée</button>
     </div>
     <p class="mode-help" id="mode-help"></p>
     <div class="workbench">
       <div class="phrase-card">
-        <button class="ghost small" id="pron-prev">←</button>
+        <button class="ghost small" id="pron-prev" aria-label="Phrase précédente">←</button>
         <div class="phrase-main">
-          <div class="english" id="pron-en">—</div>
+          <div class="english" id="pron-en" lang="en">—</div>
           <div class="ipa-line" id="pron-ipa" lang="en-fonipa"></div>
           <div class="french" id="pron-fr"></div>
           <div class="focus-tag" id="pron-focus"></div>
           <div class="coach" id="pron-tip"></div>
         </div>
         <div class="phrase-actions">
-          <button class="ghost small" id="pron-next">→</button>
+          <button class="ghost small" id="pron-next" aria-label="Phrase suivante">→</button>
         </div>
       </div>
+      <div class="controls pron-actions" id="pron-actions">
+        <button class="btn" id="btn-listen"><span class="b-ico" aria-hidden="true">🔊 </span><span class="lbl-long">Écouter le modèle</span><span class="lbl-short">Écouter</span></button>
+        <button class="btn" id="btn-slow"><span class="b-ico" aria-hidden="true">🐢 </span><span class="lbl-long">Lentement</span><span class="lbl-short">Lent</span></button>
+        <button class="btn primary big-mic" id="btn-record">🎙 Parler</button>
+        <button class="btn primary big-mic hidden" id="btn-shadow">👥 Lancer le shadowing</button>
+      </div>
+      <div class="controls answer-row"><button class="btn outline" id="btn-show-answer">Voir la transcription attendue</button></div>
       <div class="fine-box" id="fine-box">
         <div class="fine-text" id="fine-text">🔬 <strong>Analyse son par son</strong> : un modèle de reconnaissance des sons compare votre voix à la transcription attendue ([θ] dit [s], [ɪ] dit [iː], h avalé…). Téléchargement unique de 240 Mo (Wi-Fi conseillé), puis tout reste sur l'appareil, même hors ligne.</div>
         <div class="fine-actions">
@@ -129,21 +136,14 @@
         </div>
         <div class="score-bar hidden" id="fine-progress"><div style="width:0%"></div></div>
       </div>
-      <div class="controls">
-        <button class="btn" id="btn-listen">🔊 Écouter le modèle</button>
-        <button class="btn" id="btn-slow">🐢 Lentement</button>
-        <button class="btn primary big-mic" id="btn-record">🎙 Parler</button>
-        <button class="btn outline" id="btn-show-answer">Voir la transcription attendue</button>
-        <button class="btn primary big-mic hidden" id="btn-shadow">👥 Lancer le shadowing</button>
-      </div>
       <div class="dictation hidden" id="dictation-box">
-        <textarea id="dict-input" rows="3" placeholder="Tapez ce que vous entendez… (nombres en lettres ou en chiffres)" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+        <textarea id="dict-input" lang="en" aria-label="Ce que vous entendez" rows="3" placeholder="Tapez ce que vous entendez… (nombres en lettres ou en chiffres)" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
         <div class="controls">
           <button class="btn primary" id="dict-check">Vérifier</button>
           <button class="btn outline" id="dict-reveal">Je donne ma langue au chat</button>
         </div>
       </div>
-      <div id="pron-result" class="result hidden"></div>
+      <div id="pron-result" class="result hidden" aria-live="polite"></div>
       <div id="mic-warning" class="warning hidden"></div>
     </div>
   </section>
@@ -158,19 +158,19 @@
     <div id="dialogue-run" class="hidden">
       <div class="dialogue-head">
         <button class="ghost small" id="btn-dialogue-exit">← Quitter</button>
-        <h3 id="dialogue-title"></h3>
+        <h2 id="dialogue-title"></h2>
         <div class="meters"><span id="dialogue-score">1 000</span> pts · <span id="dialogue-lives">❤ 3</span></div>
       </div>
-      <div id="dialogue-log" class="chat-log"></div>
+      <div id="dialogue-log" class="chat-log" role="log" aria-live="polite"></div>
       <div class="dialogue-input" id="dialogue-input">
         <button class="btn primary" id="btn-talk">🎙 Répondre à voix haute</button>
         <div class="or">ou</div>
-        <input type="text" id="dlg-text" placeholder="Tapez votre réponse…">
+        <input type="text" id="dlg-text" lang="en" aria-label="Votre réponse en anglais" placeholder="Tapez votre réponse…">
         <button class="btn outline" id="btn-dlg-send">Envoyer</button>
         <button class="ghost small" id="btn-hint">💡 Indice</button>
         <button class="ghost small" id="btn-skip">Passer</button>
       </div>
-      <div id="dlg-hints" class="hints hidden"></div>
+      <div id="dlg-hints" class="hints hidden" lang="en"></div>
       <div id="dialogue-end" class="dialogue-end hidden">
         <p><strong>Conversation terminée</strong> · <span id="dialogue-end-score"></span></p>
         <div id="dlg-summary"></div>
@@ -187,7 +187,7 @@
     <h2>Coach</h2>
     <p class="hint">Tapez un mot ou une courte expression qui vous pose problème : prononciation détaillée, exercices ciblés, sens et pièges.</p>
     <form id="coach-form" class="coach-form">
-      <input type="text" id="coach-input" placeholder="ex. thorough, schedule, eventually…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      <input type="text" id="coach-input" lang="en" aria-label="Mot ou expression à analyser" placeholder="ex. thorough, schedule, eventually…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
       <button class="btn primary" type="submit">Analyser</button>
     </form>
     <div class="coach-voice hidden" id="coach-voice">
@@ -210,8 +210,8 @@
         <div class="french" id="nuance-context"></div>
         <div id="nuance-audio-zone"></div>
       </div>
-      <div id="nuance-options"></div>
-      <div id="nuance-explain" class="coach hidden"></div>
+      <div id="nuance-options" lang="en"></div>
+      <div id="nuance-explain" class="coach hidden" aria-live="polite"></div>
       <div class="controls">
         <button class="btn primary hidden" id="nuance-next">Question suivante →</button>
       </div>
@@ -245,15 +245,15 @@
 
 <!-- ============ SETTINGS ============ -->
 <div class="modal hidden" id="settings-modal">
-  <div class="modal-box">
-    <h3>Réglages</h3>
-    <label>Voix des exercices</label>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <h2 id="settings-title">Réglages</h2>
+    <label for="set-natural">Voix des exercices</label>
     <select id="set-natural">
       <option value="af_heart">Heart · voix féminine naturelle</option>
       <option value="am_michael">Michael · voix masculine naturelle</option>
       <option value="system">Voix du système (ci-dessous)</option>
     </select>
-    <label>Voix du système (secours, pour les textes non enregistrés)</label>
+    <label for="set-voice">Voix du système (secours, pour les textes non enregistrés)</label>
     <select id="set-voice"></select>
     <div class="voice-row">
       <button class="btn outline" id="voice-test" type="button">🔊 Tester</button>
@@ -269,9 +269,9 @@
       <summary>Diagnostic : voix détectées par le navigateur</summary>
       <div id="voice-diag-list"></div>
     </details>
-    <label>Vitesse de la voix</label>
+    <label for="set-rate">Vitesse de la voix</label>
     <input type="range" id="set-rate" min="0.5" max="1.2" step="0.05" value="0.95">
-    <span id="rate-value">0.95</span>
+    <span id="rate-value" aria-hidden="true">0.95</span>
     <label>Analyse son par son</label>
     <div class="voice-row">
       <span class="muted" id="fine-status">Modèle non téléchargé.</span>
@@ -285,13 +285,13 @@
     <label>Tête-à-tête</label>
     <label class="check"><input type="checkbox" id="set-critique"> Retour détaillé après chaque réplique</label>
     <label class="check"><input type="checkbox" id="set-diction"> Analyser ma prononciation pendant les dialogues</label>
-    <label>Apparence</label>
+    <label for="set-theme">Apparence</label>
     <select id="set-theme">
       <option value="auto">Automatique (comme l'appareil)</option>
       <option value="dark">Sombre</option>
       <option value="light">Clair</option>
     </select>
-    <label>Objectif quotidien (exercices)</label>
+    <label for="set-goal">Objectif quotidien (exercices)</label>
     <input type="number" id="set-goal" min="1" max="20" value="3">
     <div class="modal-actions">
       <button class="btn" id="settings-close">Fermer</button>
@@ -299,17 +299,17 @@
   </div>
 </div>
 
-<div id="toast" class="hidden"></div>
+<div id="toast" class="hidden" role="status" aria-live="polite"></div>
 
-<script src="js/data.js?v=28"></script>
-<script src="js/phonemes.js?v=28"></script>
-<script src="js/phoneme.js?v=28"></script>
-<script src="js/audio-index.js?v=28"></script>
-<script src="js/app.js?v=28"></script>
-<script src="js/modes.js?v=28"></script>
-<script src="js/coach-data.js?v=28"></script>
-<script src="js/coach.js?v=28"></script>
-<script src="js/critique.js?v=28"></script>
+<script src="js/data.js?v=29"></script>
+<script src="js/phonemes.js?v=29"></script>
+<script src="js/phoneme.js?v=29"></script>
+<script src="js/audio-index.js?v=29"></script>
+<script src="js/app.js?v=29"></script>
+<script src="js/modes.js?v=29"></script>
+<script src="js/coach-data.js?v=29"></script>
+<script src="js/coach.js?v=29"></script>
+<script src="js/critique.js?v=29"></script>
 <script>
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));

@@ -10,7 +10,7 @@ const MODE_HELP = {
 };
 function setPronMode(m) {
   pronMode = m;
-  $$("#pron-modes .mode").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
+  $$("#pron-modes .mode").forEach(b => { b.classList.toggle("active", b.dataset.mode === m); b.setAttribute("aria-pressed", b.dataset.mode === m); });
   $("#mode-help").textContent = MODE_HELP[m];
   const dict = m === "dictation", shadow = m === "shadow";
   $("#btn-record").classList.toggle("hidden", m !== "repeat");
@@ -222,7 +222,7 @@ function buildSession() {
 }
 function startSession() {
   stopSpeaking();
-  session = { steps: buildSession(), i: 0, done: false };
+  session = { steps: buildSession(), i: 0, done: false, completed: 0 };
   $("#session-bar").classList.remove("hidden");
   document.body.classList.add("in-session");
   runSessionStep();
@@ -252,6 +252,7 @@ function runSessionStep() {
 function sessionStepDone() {
   if (!session || session.done) return;
   session.done = true;
+  session.completed++;
   $("#session-next").disabled = false;
 }
 function sessionModeChanged() { /* un changement de mode manuel ne casse pas la séance */ }
@@ -262,7 +263,7 @@ function nextSessionStep() {
   runSessionStep();
 }
 function endSession(finished) {
-  const n = session ? session.steps.length : 0;
+  const n = session ? session.steps.length : 0, done = session ? session.completed : 0;
   session = null;
   $("#session-bar").classList.add("hidden");
   document.body.classList.remove("in-session");
@@ -270,7 +271,12 @@ function endSession(finished) {
   pronFilter = "trap"; pronIdx = 0; renderPronFilters(); setPronMode("repeat"); renderPhrase();
   startNuanceRound();
   showTab("dashboard");
-  if (finished) { addXP(15); toast("🎉 Séance terminée : " + n + " étapes · +15 ⭐"); }
+  if (finished) {
+    // Le bonus récompense le travail fait : au moins la moitié des étapes, pas une suite de « Passer ».
+    const skipped = n - done, detail = done + (done > 1 ? " étapes faites" : " étape faite") + (skipped ? ", " + skipped + (skipped > 1 ? " passées" : " passée") : "");
+    if (done * 2 >= n) { addXP(15); toast("🎉 Séance terminée : " + detail + " · +15 ⭐"); }
+    else toast("Séance terminée : " + detail + ". Le bonus de 15 ⭐ demande d'en faire au moins la moitié.");
+  }
 }
 $("#session-start").addEventListener("click", startSession);
 $("#session-next").addEventListener("click", nextSessionStep);
